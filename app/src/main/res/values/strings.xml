@@ -1,0 +1,40 @@
+<resources>
+    <string name="app_name">خردوات المامو</string>
+    <string name="store_full_title">متجر خردوات المامو</string>
+    <string name="store_manager_subtitle">بإدارة أحمد نوار المامو</string>
+    <string name="app_subtitle_en">MAMO Accounting</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_inventory">المخزون</string>
+    <string name="nav_pos">مبيع مباشر</string>
+    <string name="nav_invoices">الفواتير</string>
+    <string name="nav_more">المزيد</string>
+
+    <!-- Currencies -->
+    <string name="currency_usd_symbol">$</string>
+    <string name="currency_syp_symbol">ل.س</string>
+    <string name="currency_usd_name">دولار أمريكي</string>
+    <string name="currency_syp_name">ليرة سورية</string>
+
+    <!-- Auth & Security -->
+    <string name="setup_admin_title">الإعداد الأولي لحساب المدير</string>
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="enter_pin">أدخل رمز PIN</string>
+    <string name="unlock_biometric">فتح بالبصمة</string>
+    <string name="cash_customer">زبون نقدي</string>
+
+    <!-- POS Actions -->
+    <string name="action_complete">إتمام</string>
+    <string name="action_complete_print">إتمام وطباعة</string>
+    <string name="action_save_pdf">حفظ PDF</string>
+
+    <!-- SQLite & Backup -->
+    <string name="sqlite_health_title">حالة قاعدة البيانات (SQLite)</string>
+    <string name="sqlite_status_healthy">متصل وسليم</string>
+    <string name="sqlite_status_error">مشكلة في القاعدة</string>
+    <string name="action_check_now">فحص الآن</string>
+    <string name="action_backup_local">نسخ احتياطي محلي</string>
+    <string name="action_backup_firebase">نسخ احتياطي إلى Firebase</string>
+    <string name="action_restore">استعادة</string>
+</resources>

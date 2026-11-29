@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mamo_indigo">#FF1C377E</color>
+    <color name="mamo_splash_navy">#FF0F2D4A</color>
+    <color name="mamo_indigo_dark">#FF0B1120</color>
+    <color name="mamo_orange">#FFEA580C</color>
+    <color name="mamo_surface">#FFF8FAFC</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,21 @@
+{
+  "name": "mamo-tigris-backup-backend",
+  "version": "1.0.0",
+  "description": "Secure S3-compatible Tigris Object Storage backup API for MAMO Accounting with Firebase Auth verification",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.1.0",
+    "helmet": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

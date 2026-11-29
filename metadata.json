@@ -1,0 +1,6 @@
+{
+  "name": "خردوات المامو",
+  "description": "تطبيق متجر خردوات المامو (MAMO Accounting) للمحاسبة وإدارة المخزون ونقاط البيع Offline-First.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

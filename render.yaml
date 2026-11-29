@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: mamo-tigris-backup-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TIGRIS_BUCKET
+        value: mamo-backups
+      - key: TIGRIS_ENDPOINT
+        value: https://t3.storage.dev
+      - key: TIGRIS_REGION
+        value: auto
+      - key: FIREBASE_PROJECT_ID
+        value: gen-lang-client-0193390316
+      - key: RETENTION_COUNT
+        value: "7"
+      - key: TIGRIS_ACCESS_KEY_ID
+        sync: false
+      - key: TIGRIS_SECRET_ACCESS_KEY
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

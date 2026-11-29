@@ -1,0 +1,6 @@
+{
+  "summary":  "خطة التنفيذ الشاملة لتطبيق محاسبة وإدارة مخزون ونقاط بيع لمتجر خردوات المامو (MAMO Accounting) بمعمارية Offline-First مبنية على SQLite/Room وJetpack Compose وHilt مع دعم كامل للغة العربية (RTL) والنسخ الاحتياطي المشفر محلياً وعبر Firebase Storage.",
+  "updatedAt":  "2026-11-29T04:21:33.033107485Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}
