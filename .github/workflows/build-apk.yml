@@ -1,109 +1,91 @@
-
 name: Build MAMO Android APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build Native Android APK
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Detect project
-        id: detect
-        run: |
-          if [ -f package.json ]; then
-            echo "root=." >> $GITHUB_OUTPUT
-          else
-            ROOT=$(find . -maxdepth 5 -name package.json \
-              -not -path '*/node_modules/*' \
-              | head -1 | xargs -r dirname)
-            if [ -z "$ROOT" ]; then
-              ROOT=$(find . -maxdepth 5 -name gradlew \
-                | head -1 | xargs -r dirname)
-            fi
-            test -n "$ROOT"
-            echo "root=$ROOT" >> $GITHUB_OUTPUT
-          fi
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Install dependencies
-        working-directory: ${{ steps.detect.outputs.root }}
-        if: hashFiles('**/package.json') != ''
+      - name: Verify Android Project
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-
-      - name: Build Web
-        working-directory: ${{ steps.detect.outputs.root }}
-        if: hashFiles('**/package.json') != ''
-        run: |
-          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
-            npm run build
-          fi
-
-      - name: Sync Capacitor
-        working-directory: ${{ steps.detect.outputs.root }}
-        run: |
-          if [ -f capacitor.config.ts ] || \
-             [ -f capacitor.config.js ] || \
-             [ -f capacitor.config.json ]; then
-            if [ ! -d android ]; then
-              npx cap add android
-            fi
-            npx cap sync android
-          fi
-
-      - name: Find Android Project
-        id: android
-        run: |
-          ROOT="${{ steps.detect.outputs.root }}"
-          if [ -f "$ROOT/gradlew" ]; then
-            DIR="$ROOT"
-          elif [ -f "$ROOT/android/gradlew" ]; then
-            DIR="$ROOT/android"
-          else
-            DIR=$(find "$ROOT" -maxdepth 6 -name gradlew \
-              -not -path '*/.gradle/*' | head -1 | xargs -r dirname)
-          fi
-          test -f "$DIR/gradlew"
-          echo "dir=$DIR" >> $GITHUB_OUTPUT
+          echo "Checking Android project..."
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f app/build.gradle.kts
+          test -f gradle/wrapper/gradle-wrapper.properties
+          echo "Android project found in repository root."
+          cat gradle/wrapper/gradle-wrapper.properties
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Verify Gradle
+        run: gradle --version
+
+      - name: Generate Debug Keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair \
+              -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Print SHA Fingerprints
+        run: |
+          echo "===== DEBUG KEY SHA-1 / SHA-256 ====="
+          keytool -list -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey
 
       - name: Build Debug APK
-        working-directory: ${{ steps.android.outputs.dir }}
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK
+        run: |
+          echo "Searching for generated APK..."
+          find app/build/outputs/apk -type f -name "*.apk"
+          APK=$(find app/build/outputs/apk -type f -name "*.apk" -print -quit)
+          test -n "$APK"
+          echo "APK generated successfully: $APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MAMO-Android-APK
-          path: ${{ steps.android.outputs.dir }}/**/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
