@@ -12,16 +12,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -29,81 +24,52 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Detect project
-        id: detect
-        run: |
-          if [ -f package.json ]; then
-            echo "root=." >> $GITHUB_OUTPUT
-          else
-            ROOT=$(find . -maxdepth 5 -name package.json \
-              -not -path '*/node_modules/*' \
-              | head -1 | xargs -r dirname)
-            if [ -z "$ROOT" ]; then
-              ROOT=$(find . -maxdepth 5 -name gradlew \
-                | head -1 | xargs -r dirname)
-            fi
-            test -n "$ROOT"
-            echo "root=$ROOT" >> $GITHUB_OUTPUT
-          fi
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Install dependencies
-        working-directory: ${{ steps.detect.outputs.root }}
-        if: hashFiles('**/package.json') != ''
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-
-      - name: Build Web
-        working-directory: ${{ steps.detect.outputs.root }}
-        if: hashFiles('**/package.json') != ''
-        run: |
-          if node -e "process.exit(require('./package.json').scripts?.build ? 0 : 1)"; then
-            npm run build
-          fi
-
-      - name: Sync Capacitor
-        working-directory: ${{ steps.detect.outputs.root }}
-        run: |
-          if [ -f capacitor.config.ts ] || \
-             [ -f capacitor.config.js ] || \
-             [ -f capacitor.config.json ]; then
-            if [ ! -d android ]; then
-              npx cap add android
-            fi
-            npx cap sync android
-          fi
-
-      - name: Find Android Project
+      - name: Detect Android Project
         id: android
+        shell: bash
         run: |
-          ROOT="${{ steps.detect.outputs.root }}"
-          if [ -f "$ROOT/gradlew" ]; then
-            DIR="$ROOT"
-          elif [ -f "$ROOT/android/gradlew" ]; then
-            DIR="$ROOT/android"
+          if [ -f settings.gradle.kts ] && [ -f app/build.gradle.kts ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f android/settings.gradle ] && [ -f android/app/build.gradle ]; then
+            echo "dir=android" >> "$GITHUB_OUTPUT"
           else
-            DIR=$(find "$ROOT" -maxdepth 6 -name gradlew \
-              -not -path '*/.gradle/*' | head -1 | xargs -r dirname)
+            echo "ERROR: Android project files not found"
+            find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts \)
+            exit 1
           fi
-          test -f "$DIR/gradlew"
-          echo "dir=$DIR" >> $GITHUB_OUTPUT
+
+      - name: Prepare Gradle Wrapper
+        working-directory: ${{ steps.android.outputs.dir }}
+        shell: bash
+        run: |
+          if [ ! -f gradlew ]; then
+            echo "Gradle wrapper missing. Creating wrapper..."
+            sudo apt-get update
+            sudo apt-get install -y gradle
+            gradle wrapper --gradle-version 9.3.1
+          fi
+          chmod +x gradlew
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
         working-directory: ${{ steps.android.outputs.dir }}
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Verify APK
+        working-directory: ${{ steps.android.outputs.dir }}
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          find . -type f -path "*/build/outputs/apk/debug/*.apk"
+          test -n "$(find . -type f -path '*/build/outputs/apk/debug/*.apk' -print -quit)"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MAMO-Android-APK
-          path: ${{ steps.android.outputs.dir }}/**/build/outputs/apk/debug/*.apk
+          path: ${{ steps.android.outputs.dir }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
