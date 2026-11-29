@@ -24,9 +24,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
 
       - name: Verify Android Project
         run: |
@@ -45,14 +49,12 @@ jobs:
 
       - name: Verify Gradle
         run: gradle --version
-
       - name: Generate Debug Keystore
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          if [ ! -f debug.keystore ]; then
             keytool -genkeypair \
               -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore debug.keystore \
               -storepass android \
               -alias androiddebugkey \
               -keypass android \
